@@ -11,16 +11,21 @@
     }
   ],
   "require": {
+    "php": ">=8.0",
     "brightnucleus/exceptions": ">=0.2",
     "brightnucleus/validation": ">=0.1",
     "ramsey/uuid": "^3"
   },
   "require-dev": {
-    "phpunit/phpunit": "~6"
+    "phpunit/phpunit": "^9.6"
   },
   "autoload": {
     "psr-4": {
       "BrightNucleus\\Keys\\": "src/"
     }
+  },
+  "scripts": {
+    "test": "phpunit",
+    "check": "@test"
   }
 }

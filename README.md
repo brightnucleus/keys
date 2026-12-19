@@ -10,6 +10,7 @@ This package provides validatable key objects that are meant to be used as ident
 ## Table Of Contents
 
 * [Installation](#installation)
+* [Upgrading stored identifiers](#upgrading-stored-identifiers)
 * [Basic Usage](#basic-usage)
 * [Advanced Usage](#advanced-usage)
 * [Contributing](#contributing)
@@ -22,6 +23,32 @@ The best way to use this package is through Composer:
 ```BASH
 composer require brightnucleus/keys
 ```
+
+The proposed 0.2.0 release requires PHP 8.0 or later. Keep
+`brightnucleus/keys:^0.1` on PHP 7.4 or until all readers can upgrade.
+
+## Upgrading stored identifiers
+
+The proposed 0.2.0 reads native PHP records written by 0.1.x (`C:`) and
+writes the modern object format (`O:`) for `Key` and `UUID`. PHP 8.1
+deprecated relying on `Serializable` alone. **v0.1.2 cannot read the new
+records.** This also affects keys nested in cached objects, sessions,
+queued jobs and other shared data.
+
+1. Find every reader and writer, including background workers. Check your
+   lockfile for transitive updates. Back up persistent data and test a
+   restore with representative records and any custom key classes.
+2. Pause writes and drain or stop old workers. Upgrade every reader and
+   restart long-lived processes before resuming writes. Old records can
+   stay in place. The next native serialization writes the new format.
+3. Before rolling back, pause writes again. Keep a compatible reader for
+   new records or restore compatible data and reconcile intervening writes.
+   Rebuild disposable caches. A code-only rollback after new writes is unsafe.
+
+String casts, JSON and the direct `$key->serialize()` payload stay the
+same. The new methods delegate to the existing `serialize()` and
+`unserialize()` hooks. Test subclasses that supply their own magic methods
+with records from both versions. Only deserialize trusted data.
 
 ## Basic Usage
 

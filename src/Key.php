@@ -91,6 +91,23 @@ class Key implements Serializable, JsonSerializable, Validatable
     }
 
     /**
+     * Keep the existing payload hooks for UUID and consumer subclasses.
+     * PHP still calls unserialize() directly for records written by 0.1.x.
+     * Leave both return types implicit for subclasses with their own PHP 7.4 hooks.
+     *
+     * @return array
+     */
+    public function __serialize()
+    {
+        return ['payload' => $this->serialize()];
+    }
+
+    public function __unserialize(array $data)
+    {
+        $this->unserialize($data['payload']);
+    }
+
+    /**
      * Return the string representation of the key.
      *
      * @since 0.1.0
@@ -121,6 +138,7 @@ class Key implements Serializable, JsonSerializable, Validatable
      *
      * @return mixed
      */
+    #[\ReturnTypeWillChange]
     public function jsonSerialize()
     {
         return $this->data;

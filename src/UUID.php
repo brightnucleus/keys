@@ -83,7 +83,7 @@ final class UUID extends Key implements UuidInterface
      *
      * @param string $bytes
      *
-     * @return Key
+     * @return self
      */
     public static function fromBytes($bytes): Key
     {
@@ -95,7 +95,7 @@ final class UUID extends Key implements UuidInterface
      *
      * @param string $name A string that specifies a UUID
      *
-     * @return Key
+     * @return self
      */
     public static function fromString($name): Key
     {
@@ -107,7 +107,7 @@ final class UUID extends Key implements UuidInterface
      *
      * @param string $integer String representation of 128-bit integer
      *
-     * @return Key
+     * @return self
      */
     public static function fromInteger($integer): Key
     {
@@ -117,13 +117,14 @@ final class UUID extends Key implements UuidInterface
     /**
      * Check if a string is a valid UUID.
      *
-     * @param string $uuid The string UUID to test
+     * @param mixed $uuid A UUID string or stringable identifier. Other values are invalid.
      *
      * @return boolean
      */
     public static function isValid($uuid): bool
     {
-        return RamseyUUID::isValid($uuid);
+        return (is_string($uuid) || $uuid instanceof \Stringable)
+            && RamseyUUID::isValid((string) $uuid);
     }
 
     /**
@@ -135,7 +136,7 @@ final class UUID extends Key implements UuidInterface
      *                             could arise when the clock is set backwards in time or if the node ID
      *                             changes.
      *
-     * @return Key
+     * @return self
      */
     public static function uuid1($node = null, $clockSeq = null): Key
     {
@@ -149,7 +150,7 @@ final class UUID extends Key implements UuidInterface
      * @param string $ns   The UUID namespace in which to create the named UUID
      * @param string $name The name to create a UUID for
      *
-     * @return Key
+     * @return self
      */
     public static function uuid3($ns, $name): Key
     {
@@ -159,7 +160,7 @@ final class UUID extends Key implements UuidInterface
     /**
      * Generate a version 4 (random) UUID.
      *
-     * @return Key
+     * @return self
      */
     public static function uuid4(): Key
     {
@@ -173,7 +174,7 @@ final class UUID extends Key implements UuidInterface
      * @param string $ns   The UUID namespace in which to create the named UUID
      * @param string $name The name to create a UUID for
      *
-     * @return Key
+     * @return self
      */
     public static function uuid5($ns, $name): Key
     {
@@ -522,6 +523,7 @@ final class UUID extends Key implements UuidInterface
      *
      * @return mixed
      */
+    #[\ReturnTypeWillChange]
     public function jsonSerialize()
     {
         return $this->data;

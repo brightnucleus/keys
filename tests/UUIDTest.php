@@ -14,7 +14,7 @@
 namespace BrightNucleus\Keys;
 
 use PHPUnit\Framework\TestCase;
-use Ramsey\Uuid\UuidInterface;
+use Ramsey\Uuid\Uuid as RamseyUUID;
 
 /**
  * Class UUIDTest.
@@ -41,9 +41,10 @@ final class UUIDTest extends TestCase
      */
     public function it_can_be_instantiated()
     {
-        $uuid   = $this->createMock(UuidInterface::class);
+        $uuid   = RamseyUUID::fromString(self::TEST_UUID);
         $object = new UUID($uuid);
         $this->assertInstanceOf(UUID::class, $object);
+        $this->assertSame($uuid, $object->jsonSerialize());
     }
 
     /**
@@ -113,7 +114,12 @@ final class UUIDTest extends TestCase
     {
         $object     = UUID::uuid5(UUID::NAMESPACE_URL, self::TEST_URL1);
         $serialized = serialize($object);
-        $this->assertEquals(self::SERIALIZED_UUID, $serialized);
+        $this->assertStringStartsWith('O:', $serialized);
+        $this->assertSame(serialize(self::TEST_UUID), $object->serialize());
+        $restored = unserialize($serialized);
+        $this->assertTrue($object->equals($restored));
+        $this->assertSame(self::TEST_UUID, $restored->toString());
+        $this->assertSame(self::JSON_TEST_UUID, json_encode($restored));
     }
 
     /**
@@ -128,8 +134,28 @@ final class UUIDTest extends TestCase
         $serialized = self::SERIALIZED_UUID;
         $object     = unserialize($serialized);
         $this->assertInstanceOf(UUID::class, $object);
-        $this->assertTrue(Uuid::isValid($object));
+        $this->assertTrue(UUID::isValid($object));
         $this->assertEquals(5, $object->getVersion());
+    }
+
+    public function testStringAndBinaryIdentifiersCompareEqually(): void
+    {
+        $uuid = UUID::fromString(self::TEST_UUID);
+        $copy = UUID::fromBytes($uuid->getBytes());
+        self::assertSame(0, $uuid->compareTo($copy));
+        self::assertSame(self::TEST_UUID, (string) $copy);
+        self::assertSame(str_replace('-', '', self::TEST_UUID), $copy->getHex());
+        self::assertTrue(UUID::isValid(self::TEST_UUID));
+        self::assertTrue(UUID::isValid($uuid));
+    }
+
+    public function testInvalidIdentifiers(): void
+    {
+        foreach (['', 'not-a-uuid', null, [], new \stdClass()] as $invalid) {
+            self::assertFalse(UUID::isValid($invalid));
+        }
+        $this->expectException(\InvalidArgumentException::class);
+        UUID::fromString('not-a-uuid');
     }
 
     /**
