@@ -46,9 +46,19 @@ queued jobs and other shared data.
    Rebuild disposable caches. A code-only rollback after new writes is unsafe.
 
 String casts, JSON and the direct `$key->serialize()` payload stay the
-same. The new methods delegate to the existing `serialize()` and
-`unserialize()` hooks. Test subclasses that supply their own magic methods
-with records from both versions. Only deserialize trusted data.
+same. The new methods honor custom `serialize()` and `unserialize()`
+hooks. When a subclass inherits both hooks, PHP serializes object and
+array data with the surrounding record to preserve shared references.
+Custom string payloads are separate from that record. If your hooks
+serialize shared objects, test their identity after a round trip and
+use paired `__serialize()` and `__unserialize()` methods for references
+that must cross the payload boundary. Test both formats with your
+subclasses. Only deserialize trusted data.
+
+UUIDs still require Ramsey UUID 3.x. On PHP 8.4 and later its factory
+emits a deprecation when first loaded. Check UUID creation and restoration
+with your application's error handler before upgrading. Ramsey UUID 4.x
+changes the return type of `getHex()` and cannot be substituted directly.
 
 ## Basic Usage
 

@@ -60,4 +60,3 @@
 ["PHPCS","tests/UUIDTest.php","PSR12.Properties.ConstantVisibility.NotFound","WARNING","d920518782c92818","Visibility must be declared on all constants if your project supports PHP 7.1 or later"]
 ["PHPCompatibility","src/Key.php","PHPCompatibility.Interfaces.RemovedSerializable.RedundantSerializableImplementation","WARNING","4f9e253f6b8a0744","When the magic __serialize() and __unserialize() methods are available and the code base does not need to support PHP < 7.4, the implementation of the Serializable interface can be removed."]
 ["PHPStan","src/Exception/FailedToValidate.php","new.static","error","23fc697896dc724d","Unsafe usage of new static()."]
-["PHPStan","src/Key.php","throws.notThrowable","error","637d13012451950e","PHPDoc tag @throws with type BrightNucleus\\Validation\\Exception\\ValidationException is not subtype of Throwable"]

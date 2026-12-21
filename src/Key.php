@@ -57,7 +57,7 @@ class Key implements Serializable, JsonSerializable, Validatable
      * @param mixed $value Value to validate.
      *
      * @return mixed Validated value.
-     * @throws ValidationException If the value failed to validate.
+     * @throws ValidationException&\Throwable If the value failed to validate.
      */
     public function validate($value)
     {
@@ -99,12 +99,28 @@ class Key implements Serializable, JsonSerializable, Validatable
      */
     public function __serialize()
     {
+        // A separate serialize() call would copy objects shared with the outer record.
+        if ((is_object($this->data) || is_array($this->data)) && $this->usesDefaultPayloadHooks()) {
+            return ['data' => $this->data];
+        }
+
         return ['payload' => $this->serialize()];
     }
 
     public function __unserialize(array $data)
     {
+        if (isset($data['data']) && $this->usesDefaultPayloadHooks()) {
+            $this->data = $data['data'];
+            return;
+        }
+
         $this->unserialize($data['payload']);
+    }
+
+    private function usesDefaultPayloadHooks(): bool
+    {
+        return (new \ReflectionMethod($this, 'serialize'))->getDeclaringClass()->getName() === self::class
+            && (new \ReflectionMethod($this, 'unserialize'))->getDeclaringClass()->getName() === self::class;
     }
 
     /**

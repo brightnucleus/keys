@@ -149,6 +149,24 @@ final class UUIDTest extends TestCase
         self::assertTrue(UUID::isValid($uuid));
     }
 
+    public function testValidationAcceptsRamseyStringFormsAndStringableKeys(): void
+    {
+        $uuid = RamseyUUID::fromString(self::TEST_UUID);
+        foreach ([$uuid, new Key(self::TEST_UUID), $uuid->getUrn(), strtoupper(self::TEST_UUID)] as $identifier) {
+            self::assertTrue(UUID::isValid($identifier));
+        }
+        self::assertFalse(UUID::isValid(new Key('not-a-uuid')));
+    }
+
+    public function testTimeBasedIdentifiersRetainTheirFieldsAfterSerialization(): void
+    {
+        $uuid = unserialize(serialize(UUID::fromString(UUID::NAMESPACE_DNS)));
+        self::assertSame(1, $uuid->getVersion());
+        self::assertSame('1d19dad6ba7b810', $uuid->getTimestampHex());
+        self::assertSame('1998-02-04 22:13:53', $uuid->getDateTime()->format('Y-m-d H:i:s'));
+        self::assertSame('00c04fd430c8', $uuid->getNodeHex());
+    }
+
     public function testInvalidIdentifiers(): void
     {
         foreach (['', 'not-a-uuid', null, [], new \stdClass()] as $invalid) {

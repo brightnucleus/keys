@@ -125,9 +125,29 @@ final class KeyTest extends TestCase
         };
     }
 
+    public function testNestedKeysShareReferencesWithTheSurroundingRecord(): void
+    {
+        require_once __DIR__ . '/CompositeKey.php';
+
+        $part = new Key('007');
+        $object = new CompositeKey($part);
+        $list = new CompositeKey([$part, $part]);
+
+        [$object, $part, $list] = unserialize(serialize([$object, $part, $list]));
+
+        self::assertSame('007', (string) $part);
+        self::assertSame($part, $object->jsonSerialize());
+        self::assertSame([$part, $part], $list->jsonSerialize());
+    }
+
     public function testModernSerializationDelegatesToConsumerPayloadHooks(): void
     {
         $key = new class ('007') extends Key {
+            public function validate($value)
+            {
+                return new Key($value);
+            }
+
             public function serialize(): string
             {
                 return 'id=' . $this->data;
